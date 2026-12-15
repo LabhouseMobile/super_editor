@@ -38,6 +38,7 @@ import 'package:super_editor/src/infrastructure/text_input.dart';
 import 'package:super_editor/src/undo_redo.dart';
 import 'package:super_text_layout/super_text_layout.dart';
 
+import '../infrastructure/document_gestures.dart';
 import '../infrastructure/document_gestures_interaction_overrides.dart';
 import '../infrastructure/platforms/ios/ios_system_context_menu.dart';
 import '../infrastructure/platforms/mobile_documents.dart';
@@ -129,6 +130,7 @@ class SuperEditor extends StatefulWidget {
     this.keyboardActions,
     this.selectorHandlers,
     this.gestureMode,
+    this.dragAutoScrollBoundary = const AxisOffset.symmetric(54),
     this.contentTapDelegateFactories = const [superEditorLaunchLinkTapHandlerFactory],
     this.selectionLayerLinks,
     this.documentUnderlayBuilders = const [],
@@ -294,6 +296,15 @@ class SuperEditor extends StatefulWidget {
 
   /// The `SuperEditor` gesture mode, e.g., mouse or touch.
   final DocumentGestureMode? gestureMode;
+
+  /// How close the user's drag (of a mobile selection handle or caret) can get
+  /// to the viewport boundary before [SuperEditor] auto-scrolls.
+  ///
+  /// Increase `trailing` to auto-scroll earlier near the bottom of the viewport,
+  /// e.g., when a toolbar sits above the software keyboard.
+  ///
+  /// Only applies to the touch gesture modes.
+  final AxisOffset dragAutoScrollBoundary;
 
   /// List of factories that create a [ContentTapDelegate], which is given an
   /// opportunity to respond to taps on content before the editor, itself.
@@ -991,6 +1002,7 @@ class SuperEditorState extends State<SuperEditor> {
           ],
           scrollController: _scrollController,
           dragHandleAutoScroller: _dragHandleAutoScroller,
+          dragAutoScrollBoundary: widget.dragAutoScrollBoundary,
           fillViewport: fillViewport,
           showDebugPaint: widget.debugPaint.gestures,
           child: child,
@@ -1013,6 +1025,7 @@ class SuperEditorState extends State<SuperEditor> {
           ],
           scrollController: _scrollController,
           dragHandleAutoScroller: _dragHandleAutoScroller,
+          dragAutoScrollBoundary: widget.dragAutoScrollBoundary,
           fillViewport: fillViewport,
           showDebugPaint: widget.debugPaint.gestures,
           child: child,
